@@ -2,6 +2,11 @@
 
 August 29, 2026 · Godot 4.3 stable
 
+> **Update, 31 December 2026:** the decks are now editable scenes in
+> `scenes/decks/`, all six are walkable, and `maps.json` is written from them.
+> See "Editing the decks" in the README. The inference findings below still
+> hold; ECHO, the overlays, air and saves are not ported.
+
 ## What this slice proves
 
 1. **The shared data files work as-is in Godot.** `data/maps.json`,
@@ -58,7 +63,9 @@ web target (C# web export is still not production-ready in Godot 4.3).
 
 - `project.godot` — open in Godot 4.3+
 - `scripts/ShipData.gd` — data loader + deck parser (autoload)
-- `scripts/DeckRenderer.gd`, `Player.gd`, `Main.gd` — the walkable slice
+- `scenes/decks/`, `scenes/entities/`, `tilesets/`, `art/` — the ship, editable
+- `scripts/Deck.gd`, `DeckEntity.gd`, `Player.gd`, `Main.gd` — walking around it
+- `tools/deck_sync.gd` — scenes to `maps.json`; `import_decks.gd` is the reverse
 - `scripts/LMBridge.gd` — ship-mind interface, web backend functional
 - `scripts/LMBench.gd` — the benchmark behind the numbers above
 - `tests/headless_test.gd` — CI-able check:

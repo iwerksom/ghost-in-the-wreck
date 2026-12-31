@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/DeckEntity.gd" id="1"]
+[ext_resource type="Texture2D" path="res://art/entities/echodoor.svg" id="2"]
+
+[sub_resource type="RectangleShape2D" id="shape"]
+size = Vector2(32, 32)
+
+[node name="Echodoor" type="Node2D"]
+script = ExtResource("1")
+kind = "echodoor"
+
+[node name="Sprite" type="Sprite2D" parent="."]
+texture = ExtResource("2")
+
+[node name="Blocker" type="StaticBody2D" parent="."]
+
+[node name="Shape" type="CollisionShape2D" parent="Blocker"]
+shape = SubResource("shape")

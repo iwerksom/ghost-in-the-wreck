@@ -15,13 +15,14 @@ SHELL := /bin/bash
 # identical command here and in the factory.
 VENV := .venv
 PY   := tools/py
-.PHONY: help setup data build clean \
+.PHONY: help setup decks data build clean \
         gate-format_spec gate-corpus gate-maps gate-story_data gate-tuning \
         gate-dataset gate-train gate-export gate-calibrate gate-engine gate-build \
         gates
 
 help:
 	@echo "setup    install node + python deps"
+	@echo "decks    write the Godot deck scenes back to data/maps.json, then data"
 	@echo "data     regenerate game/maps.js + game/gamedata.js from data/"
 	@echo "build    data + single-file pages into dist/"
 	@echo "gates    run every automated gate in dependency order"
@@ -31,6 +32,12 @@ setup:
 	cd test && npm install
 	python3 -m venv $(VENV)
 	$(PY) -m pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cpu
+
+# The deck scenes in godot/scenes/decks are the source of the maps.
+decks:
+	godot --headless --path godot --import >/dev/null 2>&1
+	godot --headless --path godot -s res://tools/export_decks.gd
+	node tools/build_data.js
 
 data:
 	node tools/build_data.js
@@ -50,7 +57,7 @@ gate-corpus gate-dataset:
 	$(PY) model/prepare.py
 
 gate-maps:
-	node test/maplint.js && godot --headless --path godot -s res://tests/headless_test.gd
+	node test/maplint.js && godot --headless --path godot --import >/dev/null 2>&1 && godot --headless --path godot -s res://tests/headless_test.gd
 
 gate-story_data gate-tuning:
 	node tools/build_data.js

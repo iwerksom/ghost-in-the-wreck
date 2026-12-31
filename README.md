@@ -26,9 +26,10 @@ factory* below.
     model/            model_def.py, prepare.py, train.py, export.py (PyTorch)
     model/ckpt/       best.pt — the trained checkpoint (committed)
     model/train.log   the shipping run's loss curve (committed)
-    data/             engine-neutral game data: maps, story beats, tuning
+    data/             engine-neutral game data: maps (written from the Godot
+                      deck scenes), story beats, tuning
     game/             the shipping HTML build: engine, lm.js, weights.js, UI
-    godot/            Godot vertical slice proving data/ is engine-neutral
+    godot/            Godot project: the six decks as editable scenes, walkable
     tools/            build_data.js — data/ -> game/maps.js + game/gamedata.js
     test/             the gates: maplint, parity, calibrate, smoke, ui_test
     test/playtests/   the adversarial playtest squad's scripts and raw logs
@@ -68,6 +69,32 @@ Playing without building anything: open `game/index.html` directly.
 Line endings are pinned to LF via `.gitattributes`. Do not disable that — CRLF
 in the shell scripts breaks every gate under bash.
 
+## Editing the decks
+
+The decks are Godot scenes, and those scenes are the source of the maps:
+`data/maps.json`, `godot/data/maps.json` and `game/maps.js` are written from
+them. Do not edit the JSON by hand.
+
+1. `godot --editor --path godot`, then open a deck in `scenes/decks/`.
+2. Select **Tiles** to paint floor, walls, windows, garden, vents, debris,
+   crates and reactor from the TileMap panel.
+3. Drag things under **Entities**, or drop in new ones from `scenes/entities/`
+   (put them under Entities). Their settings are in the Inspector. Each must
+   stand on plain floor.
+4. Press **F6** to walk around the deck you have open, **F5** for the whole ship.
+5. Save, then `make decks` to update the HTML game's maps too.
+   (*Project > Tools > Sync decks to map data* does the JSON half from inside
+   the editor.) `make gate-maps` fails if you forget.
+
+The artwork is plain SVG: `godot/art/tiles/<deck>.svg` and
+`godot/art/entities/`. Edit or replace a file and Godot picks it up. Extra
+lights, sprites and nodes added to a deck stay in Godot; only tiles and
+entities go to the HTML build.
+
+To go the other way, `godot/tools/import_decks.gd` rebuilds scenes from
+`maps.json`. It skips decks that exist unless given `-- --force`, which
+discards anything added to them by hand.
+
 ## The gates
 
 A step counts as done when its gate passes, whoever did the work. Each
@@ -77,7 +104,7 @@ green local run and a green dot in the factory panel mean the same thing.
 | Gate | Proves |
 |---|---|
 | `gate-format_spec` | every corpus sample parses; zero rejects |
-| `gate-maps` | flood-fill reachability, no void leaks, Godot headless load |
+| `gate-maps` | flood-fill reachability, no void leaks, deck scenes match `maps.json`, Godot collisions match the map |
 | `gate-export` | JS engine reproduces PyTorch token ids and top-10 logit order |
 | `gate-calibrate` | classifier accuracy on held-out and fresh paraphrases; writes `game/calibration.js` |
 | `gate-engine` | every `game/*.js` parses, maps lint, Playwright smoke |
