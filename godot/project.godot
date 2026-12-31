@@ -33,6 +33,10 @@ window/stretch/mode="canvas_items"
 
 project/assembly_name="Ghost in the Wreck (Godot slice)"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/deck_sync/plugin.cfg")
+
 [rendering]
 
 environment/defaults/default_clear_color=Color(0.012, 0.016, 0.04, 1)

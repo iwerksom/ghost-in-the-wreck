@@ -1,7 +1,14 @@
 ## Loads the engine-neutral data files shared with the HTML build.
+## The decks themselves are scenes in scenes/decks/; maps.json is written from
+## them (tools/deck_sync.gd) and read here only by the tools and tests.
 extends Node
 
 const TILE := 32
+## Deck order. A lift's "to" is a position in this list.
+const DECK_IDS := ["dock", "hydro", "med", "eng", "bridge", "core"]
+
+## Deck the game starts on.
+var start_deck := 0
 
 var decks: Array = []
 var story: Dictionary = {}
@@ -14,6 +21,9 @@ func _ready() -> void:
 	decks = _load_json("res://data/maps.json")["decks"]
 	story = _load_json("res://data/story.json")
 	tuning = _load_json("res://data/tuning.json")
+
+static func deck_scene(idx: int) -> String:
+	return "res://scenes/decks/%s.tscn" % DECK_IDS[idx]
 
 func _load_json(path: String) -> Variant:
 	var txt := FileAccess.get_file_as_string(path)
